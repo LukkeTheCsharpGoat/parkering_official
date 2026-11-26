@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ÖPark V2.2 Demo</title>
+<style>
+:root {
+  color-scheme:dark;
+  --bg:#081421;--panel:#102236;--raised:#162e46;--border:#28445f;
+  --text:#f3f8ff;--muted:#a9bfd3;--blue:#82d4ff;
+}
+* {box-sizing:border-box}
+body {margin:0;background:radial-gradient(ellipse at 65% 0,#12304b,transparent 65%),var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+.app {max-width:960px;min-height:100dvh;margin:auto;padding:0 26px 105px}
+header {display:flex;align-items:center;justify-content:space-between;min-height:82px;margin-bottom:24px;border-bottom:1px solid var(--border)}
+.logo {font-size:30px;font-weight:850;letter-spacing:-.07em;color:var(--blue)}
+.logo span {color:white}
+h1,h2,p {margin:0 0 14px}
+h1 {font-size:clamp(1.8rem,5vw,2.55rem);line-height:1.08;letter-spacing:-.04em}
+h2 {font-size:1.13rem}
+p,.small {color:var(--muted)}
+.small {font-size:.88rem}
+button,input,select {font:inherit}
+button {cursor:pointer;color:inherit}
+button:disabled {opacity:.45;cursor:default}
+[hidden] {display:none!important}
+:focus-visible {outline:3px solid #9fe6ff;outline-offset:3px}
+.btn,.compact {border:1px solid var(--border);border-radius:12px;background:var(--raised);padding:12px 16px}
+.btn {display:block;width:100%;margin:10px 0;text-align:left}
+.btn:hover:not(:disabled),.compact:hover {border-color:var(--blue)}
+.btn.primary {background:#8bdeff;color:#062237;border-color:#8bdeff;font-weight:750;text-align:center}
+.btn.primary:hover:not(:disabled) {background:#b7eaff}
+.btn.back {width:auto;margin:0 0 20px}
+.card {background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px;margin:12px 0}
+form.card {max-width:560px}
+label {display:block;color:var(--muted);font-size:.9rem}
+input,select {display:block;width:100%;background:#0a1929;color:var(--text);border:1px solid var(--border);border-radius:9px;padding:11px;margin:6px 0 14px}
+.row {display:flex;justify-content:space-between;align-items:center;gap:10px}
+.row h2 {margin:0}
+.tag {display:block;color:var(--blue);font-size:.88rem;margin:5px 0 9px}
+nav {position:fixed;z-index:5;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:6px;padding:7px 10px max(8px,env(safe-area-inset-bottom));background:#0c1b2a;border-top:1px solid var(--border)}
+nav button {flex:1;max-width:145px;background:transparent;border:0;border-radius:10px;color:var(--muted);padding:7px 2px;font-size:14px}
+nav button.active {background:#18364e;color:#a6e5ff}
+nav button:hover {color:white}
+.hero {isolation:isolate;overflow:hidden;display:flex;align-items:center;position:relative;min-height:345px;padding:clamp(24px,6vw,58px);border:1px solid #306688;border-radius:26px;background:linear-gradient(120deg,#112c49 8%,#103151 52%,#176586)}
+.hero-copy {position:relative;z-index:1;max-width:450px}
+.hero h1 {font-size:clamp(2.6rem,7vw,5.1rem);line-height:.98;max-width:8ch;margin-bottom:19px}
+.hero p {color:#cfedff;max-width:28ch}
+.hero .btn {width:auto;margin:23px 0 0}
+.hero .btn span {margin-left:20px}
+.hero-art {position:absolute;z-index:0;right:-25px;top:50%;transform:translateY(-50%) rotate(-15deg);width:55%;height:135%;opacity:.85;border:1px solid #9cdeff50;border-radius:48%;background:repeating-linear-gradient(32deg,transparent 0 49px,#91d8ff30 50px 52px,transparent 54px 77px),repeating-linear-gradient(119deg,transparent 0 38px,#90dfff20 39px 41px,transparent 42px 66px)}
+.hero-art span {position:absolute;top:43%;left:42%;display:grid;place-items:center;width:clamp(60px,12vw,115px);aspect-ratio:1;transform:rotate(15deg);border:2px solid #b9eeff;border-radius:27%;background:#80dbff;color:#07314b;font-weight:850;font-size:clamp(36px,7vw,68px);box-shadow:0 14px 42px #05142288,0 0 0 14px #80dbff28}
+.metrics,.actions,.place-list {display:grid;gap:12px}
+.metrics {grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0}
+.metrics div {background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:clamp(10px,3vw,20px)}
+.metrics strong {display:block;color:#a7e5ff;font-size:clamp(1.55rem,4vw,2.4rem);line-height:1.1}
+.metrics span {display:block;color:var(--muted);margin-top:6px;font-size:clamp(.72rem,2vw,.93rem)}
+.actions,.place-list {grid-template-columns:repeat(2,minmax(0,1fr))}
+.actions .btn {display:flex;justify-content:space-between;gap:8px;margin:0}
+.availability {display:inline-flex;align-items:center;gap:6px;font-size:.9rem}
+.availability i {width:8px;height:8px;background:currentColor;border-radius:50%}
+.availability.free {color:#81e4b0}
+.availability.few {color:#ffcf83}
+.availability.busy {color:#ff9aa5}
+.capacity {display:block;color:var(--muted);font-size:.89rem;margin-top:4px}
+.app:has(.map) {max-width:none;height:calc(100dvh - 74px - env(safe-area-inset-bottom,0px));min-height:0;display:flex;flex-direction:column;padding:0 12px 6px}
+.app:has(.map) header {flex-shrink:0;margin-bottom:8px;min-height:60px}
+#content:has(.map) {flex:1;min-height:0}
+.map {height:100%;position:relative;border-radius:16px;overflow:hidden;overflow:clip;touch-action:none;user-select:none;cursor:grab;border:1px solid var(--border)}
+.map.dragging {cursor:grabbing}
+.map-surface {transform-origin:0 0;--pin-scale:1}
+.map-caption {position:absolute;bottom:10px;left:10px;pointer-events:none;background:#081421e8;color:var(--muted);border-radius:7px;padding:3px 8px;font-size:.75rem}
+.map-surface {position:relative;width:100%;height:100%;background:
+  linear-gradient(106deg,#155372 0 16%,#52909b 16.2%,transparent 17%),
+  linear-gradient(35deg,transparent 43%,#466179 44% 47%,transparent 48%),
+  linear-gradient(110deg,transparent 37%,#49667b 38% 41%,transparent 42%),
+  linear-gradient(160deg,transparent 56%,#456077 57% 61%,transparent 62%),
+  repeating-linear-gradient(18deg,#233d48 0 25px,#294553 26px 48px)}
+.pin {position:absolute;transform:translate(-50%,-50%) scale(var(--pin-scale));width:43px;height:43px;border:2px solid #fff;border-radius:50%;background:#0b7451;color:#fff;font-weight:800}
+.pin.few {background:#a36412}
+.pin.busy {background:#b44254}
+.success {color:#a7ebcf;font-size:3.4rem;line-height:1.2;margin-bottom:12px}
+.price {font-size:1.5rem;font-weight:750;text-align:center;padding:14px;background:#0c1d30;border-radius:12px}
+.method {padding:8px 0;border-top:1px solid var(--border)}
+#notice:not(:empty) {position:fixed;z-index:8;bottom:78px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);padding:12px 17px;border:1px solid #4b84a9;border-radius:12px;background:#132f48;color:#f3f8ff;box-shadow:0 8px 24px #0005}
+@media (max-width:560px) {
+  .app {padding-inline:15px}
+  header {min-height:65px;margin-bottom:17px}
+  .hero {min-height:285px}
+  .hero-art {right:-24%;opacity:.52;width:76%}
+  .actions,.place-list {grid-template-columns:1fr}
+}
+.guest-home {min-height:calc(100dvh - 105px);display:grid;place-items:center}
+.guest-home .btn,.auth-choice {width:min(100%,360px);margin-inline:auto}
+.auth-choice {margin-block:clamp(32px,12dvh,100px)}
+.profile-button {display:grid;justify-items:center;gap:3px;border:0;border-radius:12px;background:transparent;padding:4px 6px;color:var(--text);font-size:.78rem;max-width:155px}
+.profile-button > span:last-child {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avatar {display:grid;place-items:center;width:42px;aspect-ratio:1;overflow:hidden;border-radius:50%;border:1px solid #7ccff7;background:#153f5c;color:#bceaff;font-weight:800}
+.avatar img {width:100%;height:100%;object-fit:cover}
+.account-identity {display:flex;gap:12px;align-items:center;overflow-wrap:anywhere}
+.profile-card .avatar {width:62px;flex-shrink:0}
+.avatar-field {margin-top:14px}
+.map-surface {will-change:transform}
+.pin.garage span {display:inline-block;padding-top:8px}
+.pin.garage::before {content:"";position:absolute;left:9px;right:9px;top:6px;height:9px;background:currentColor;clip-path:polygon(50% 0,100% 76%,93% 100%,50% 35%,7% 100%,0 76%)}
+dialog {width:min(460px,calc(100% - 30px));max-height:calc(100dvh - 32px);overflow:auto;margin:auto}
+dialog.card {margin:auto;color:var(--text)}
+dialog::backdrop {background:#020a15bb}
+textarea {display:block;width:100%;min-height:90px;resize:vertical;font:inherit;color:var(--text);background:#0a1929;border:1px solid var(--border);border-radius:9px;padding:11px;margin:6px 0 14px}
+.dialog-message {color:#ffb2ba}
+.dialog-message:empty {display:none}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <div class="logo"><span>Ö</span>Park</div>
+    <button class="profile-button" id="profileButton" hidden onclick="showAccount()"></button>
+  </header>
+
+  <main id="content"></main><div id="notice" role="status"></div>
+</div>
+
+<nav id="navigation">
+  <button onclick="showHome()">⌂<div>Hem</div></button>
+  <button onclick="showMap()">⌕<div>Karta</div></button>
+  <button onclick="showBookings()">▣<div>Bokningar</div></button>
+  <button onclick="showReports()">⚠<div>Ärenden</div></button>
+<button id="accountNav" onclick="showAccount()">◎<div>Konto</div></button></nav>
+
+<script>
+const KEY="opark_demo_v22";
+const MAP_MIN_SCALE=.6;
+const initialPlaces=[
+  {id:1,name:"Centrum",price:30,kind:"P-hus",capacity:72,free:38,type:"Besöksparkering",vehicles:"Personbil, lätt lastbil",x:55,y:35},
+  {id:2,name:"Södra kajen",price:25,kind:"Utomhusparkering",capacity:32,free:4,type:"Besöksparkering",vehicles:"Personbil",x:25,y:70},
+  {id:3,name:"Ängsvägen",price:20,kind:"Utomhusparkering",capacity:24,free:12,type:"Boendeparkering",vehicles:"Personbil",x:75,y:75},
+  {id:4,name:"Hamnen",price:35,kind:"P-hus",capacity:46,free:0,type:"Besöksparkering",vehicles:"Personbil, MC",x:78,y:20},
+  {id:5,name:"Norra torget",price:28,kind:"P-hus",capacity:58,free:21,type:"Besöksparkering",vehicles:"Personbil",x:41,y:11,outer:true},
+  {id:6,name:"Fyrudden",price:22,kind:"Utomhusparkering",capacity:20,free:3,type:"Besöksparkering",vehicles:"Personbil, MC",x:87,y:55,outer:true},
+  {id:7,name:"Västra bryggan",price:24,kind:"Utomhusparkering",capacity:28,free:16,type:"Besöksparkering",vehicles:"Personbil",x:11,y:48,outer:true},
+  {id:8,name:"Södra stranden",price:20,kind:"Utomhusparkering",capacity:35,free:9,type:"Besöksparkering",vehicles:"Personbil, MC",x:48,y:89,outer:true}
+];
+const methods=["Demokort","Demo-Swish"];
+const doubleBooking="Misstänkt dubbelbokning";
+const otherIssue="Annat problem";
+const issues=[
+  doubleBooking,
+  "Betalning registrerad men bokningsbekräftelse saknas",
+  "Fel belopp på bokningen",
+  "Bommen öppnas inte för min bokning",
+  "Parkeringen visas på fel plats på kartan",
+  "Antalet lediga platser verkar fel",
+  otherIssue
+];
+const $=id=>document.getElementById(id);
+const html=value=>String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const fresh=()=>({places:initialPlaces.map(p=>({...p})),bookings:[],reports:[],accounts:[],userId:null});
+let state=fresh();
+let selectedId;
+let draft;
+let resumeLogin;
+let returnToPayment=false;
+let mapResizeController;
+
+function load(){
+  try {
+    const current=localStorage.getItem(KEY) ?? localStorage.getItem("opark_demo_v21");
+    if(current){
+      state=JSON.parse(current);
+      const savedIds=new Set(state.places.map(p=>p.id));
+      state.places.push(...initialPlaces.filter(p=>!savedIds.has(p.id)).map(p=>({...p})));
+      return;
+    }
+    const old=JSON.parse(localStorage.getItem("opark_demo_v2"));
+    if(!old) return;
+    state.places=initialPlaces.map(p=>{
+      const prior=old.places?.find(item=>item.id===p.id);
+      if(!prior) return {...p};
+      const {sensor,...fields}=prior;
+      return {...p,...fields,free:sensor==="busy"?0:p.free};
+    });
+    state.bookings=old.bookings||[];
+    state.reports=old.reports||[];
+  }catch(error){
+    console.warn("ÖParks lokala demodata kunde inte läsas.",error);
+  }
+}
+
+function save(){
+  localStorage.setItem(KEY,JSON.stringify(state));
+}
+const user=()=>state.accounts.find(a=>a.id===state.userId);
+const place=id=>state.places.find(p=>p.id===id);
+const notice=text=>$("notice").textContent=text;
+const date=value=>new Date(value).toLocaleString("sv-SE",{dateStyle:"short",timeStyle:"short"});
+const money=value=>new Intl.NumberFormat("sv-SE",{maximumFractionDigits:2}).format(value)+" kr";
+
+function render(markup,tab){
+  mapResizeController?.abort();
+  $("content").innerHTML=markup;
+  const account=user();
+  const profile=$("profileButton");
+  profile.hidden=!account;
+  profile.innerHTML=account?avatar(account)+"<span>"+html(account.name)+"</span>":"";
+  if(account) profile.setAttribute("aria-label","Öppna kontot för "+account.name);
+  $("navigation").hidden=!account;
+  document.querySelector("header").hidden=!account && tab==="home";
+  $("content").classList.toggle("guest-home",!account && tab==="home");
+  document.querySelectorAll("nav button").forEach((b,i)=>{
+    const active=["home","map","bookings","reports","account"][i]===tab;
+    b.classList.toggle("active",active);
+    if(active) b.setAttribute("aria-current","page");
+    else b.removeAttribute("aria-current");
+  });
+  notice("");
+  window.scrollTo(0,0);
+}
+
+function available(p,start=Date.now(),end=start+1){
+  // Mät den högsta samtidiga belastningen under den valda perioden.
+  const events=[];
+  for(const booking of state.bookings){
+    if(booking.placeId!==p.id || booking.status!=="Aktiv") continue;
+    const from=Math.max(start,Date.parse(booking.start));
+    const to=Math.min(end,Date.parse(booking.end));
+    if(from<to) events.push([from,1],[to,-1]);
+  }
+  events.sort((a,b)=>a[0]-b[0] || a[1]-b[1]);
+  let count=0;
+  let peak=0;
+  for(const [,delta] of events){
+    count+=delta;
+    peak=Math.max(peak,count);
+  }
+  return Math.max(0,p.free-peak);
+}
+
+function capacity(p){
+  const count=available(p);
+  if(!count) return {count,key:"busy",label:"Inga platser kvar"};
+  if(count/p.capacity<=.2) return {count,key:"few",label:"Få platser kvar"};
+  return {count,key:"free",label:"Många platser kvar"};
+}
+
+function capacityLabel(p){
+  const {count,key,label}=capacity(p);
+  return `<span class="availability ${key}"><i></i>${label}</span><span class="capacity">${count} av ${p.capacity} lediga</span>`;
+}
+
+
+function avatar(account){
+  const picture=account.avatar;
+  return `<span class="avatar" aria-hidden="true">${picture?
+    `<img src="${html(picture)}" alt="">`:html(account.name.slice(0,2).toUpperCase())}</span>`;
+}
+
+function showHome(){
+  if(!user()){
+    render('<button class="btn primary" onclick="showAccount()">Logga in eller skapa konto</button>',"home");
+    return;
+  }
+  render(`
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>Parkera på ön.</h1>
+        <p>Se var det finns plats och boka innan du åker.</p>
+        <button class="btn primary" onclick="showMap()">Hitta parkering <span aria-hidden="true">↗</span></button>
+      </div>
+      <div class="hero-art" aria-hidden="true"><span>P</span></div>
+    </section>
+    <div class="metrics">
+      <div><strong>${state.places.reduce((sum,p)=>sum+available(p),0)}</strong><span>Lediga platser just nu</span></div>
+      <div><strong>${state.places.length}</strong><span>Parkeringsområden</span></div>
+      <div><strong>${state.places.filter(p=>p.kind==="P-hus").length}</strong><span>P-hus</span></div>
+    </div>
+    <div class="actions">
+      <button class="btn secondary" onclick="showBookings()">Mina bokningar <span aria-hidden="true">→</span></button>
+      <button class="btn secondary" onclick="showPermit()">Mitt parkeringstillstånd <span aria-hidden="true">→</span></button>
+    </div>
+  `,"home");
+}
+
+function showMap(){
+  if(!requireAccount(showMap)) return;
+  render(`
+    <div class="map" id="mapViewport" role="region" tabindex="0"
+      aria-label="Demokarta. Nyp, rulla eller använd plus och minus för att zooma. Dra eller använd piltangenterna för att flytta kartan.">
+      <div class="map-surface" id="mapSurface">
+        ${state.places.map(p=>{
+          const coordinate=value=>p.outer?value:50+(value-50)*MAP_MIN_SCALE;
+          const status=capacity(p);
+          const label=html(p.name+", "+p.kind+", "+status.label);
+          return `<button class="pin ${status.key} ${p.kind==="P-hus"?"garage":""}"
+            style="left:${coordinate(p.x)}%;top:${coordinate(p.y)}%" title="${label}"
+            aria-label="${label}" onclick="showPlace(${p.id})"><span aria-hidden="true">P</span></button>`;
+        }).join("")}
+      </div>
+      <span class="map-caption" aria-hidden="true">Demokarta</span>
+    </div>
+  `,"map");
+  enableMapGestures($("mapViewport"),$("mapSurface"));
+}
+
+function enableMapGestures(viewport,surface){
+  const pointers=new Map();
+  let scale=1;
+  const size=100/MAP_MIN_SCALE+"%";
+  surface.style.width=size;
+  surface.style.height=size;
+  let x=(viewport.clientWidth-surface.offsetWidth)/2;
+  let y=(viewport.clientHeight-surface.offsetHeight)/2;
+  let moved=false;
+
+  function draw(){
+    x=Math.max(Math.min(0,viewport.clientWidth-surface.offsetWidth*scale),Math.min(0,x));
+    y=Math.max(Math.min(0,viewport.clientHeight-surface.offsetHeight*scale),Math.min(0,y));
+    surface.style.transform=`translate(${x}px,${y}px) scale(${scale})`;
+    surface.style.setProperty("--pin-scale",String(1/scale));
+  }
+
+  function zoomAt(factor,from,to=from){
+    const next=Math.max(MAP_MIN_SCALE,Math.min(5,scale*factor));
+    const ratio=next/scale;
+    x=to.x-(from.x-x)*ratio;
+    y=to.y-(from.y-y)*ratio;
+    scale=next;
+    draw();
+  }
+
+  function point(event){
+    const bounds=viewport.getBoundingClientRect();
+    return {x:event.clientX-bounds.left,y:event.clientY-bounds.top};
+  }
+
+  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const midpoint=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+
+  viewport.addEventListener("pointerdown",event=>{
+    if(event.button!==0 || pointers.size>=2) return;
+    if(pointers.size===0) moved=false;
+    else moved=true;
+    pointers.set(event.pointerId,point(event));
+    // Behåll klickmålet när användaren trycker direkt på en markör.
+    event.target.setPointerCapture(event.pointerId);
+  });
+
+  viewport.addEventListener("pointermove",event=>{
+    const previous=pointers.get(event.pointerId);
+    if(!previous) return;
+    const next=point(event);
+    const other=[...pointers.entries()].find(([id])=>id!==event.pointerId)?.[1];
+    if(other){
+      const before=distance(previous,other);
+      zoomAt(distance(next,other)/Math.max(1,before),midpoint(previous,other),midpoint(next,other));
+    }else{
+      if(!moved && distance(previous,next)<5) return;
+      moved=true;
+      x+=next.x-previous.x;
+      y+=next.y-previous.y;
+      draw();
+    }
+    pointers.set(event.pointerId,next);
+    viewport.classList.add("dragging");
+  });
+
+  function endPointer(event){
+    pointers.delete(event.pointerId);
+    if(!pointers.size) viewport.classList.remove("dragging");
+  }
+
+  for(const type of ["pointerup","pointercancel","lostpointercapture"]){
+    viewport.addEventListener(type,endPointer);
+  }
+
+  viewport.addEventListener("click",event=>{
+    if(!moved || event.detail===0) return;
+    event.stopPropagation();
+  },true);
+
+  viewport.addEventListener("wheel",event=>{
+    event.preventDefault();
+    const delta=event.deltaY*(event.deltaMode===1?16:1);
+    zoomAt(Math.exp(-delta*.002),point(event));
+  },{passive:false});
+
+  viewport.addEventListener("keydown",event=>{
+    const center={x:viewport.clientWidth/2,y:viewport.clientHeight/2};
+    switch(event.key){
+      case "+": case "=": zoomAt(1.25,center);break;
+      case "-": zoomAt(.8,center);break;
+      case "ArrowLeft": x+=45;break;
+      case "ArrowRight": x-=45;break;
+      case "ArrowUp": y+=45;break;
+      case "ArrowDown": y-=45;break;
+      default: return;
+    }
+    event.preventDefault();
+    draw();
+  });
+
+  draw();
+  mapResizeController=new AbortController();
+  window.addEventListener("resize",draw,{signal:mapResizeController.signal});
+}
+
+function showPlace(id){
+  selectedId=id;
+  draft=null;
+  returnToPayment=false;
+  const p=place(id);
+  render(`
+    <button class="btn secondary back" onclick="showMap()">← Till kartan</button>
+    <h1>${html(p.name)}</h1>
+    <div class="card">
+      <h2>${money(p.price)}/timme</h2>
+      <p class="tag">${html(p.kind)} · ${html(p.type)}</p>
+      <p>Tillåtna fordon: ${html(p.vehicles)}</p>
+      ${capacityLabel(p)}
+    </div>
+    <p>Antalet gäller just nu. Tillgängligheten kontrolleras för hela den tid du väljer.</p>
+    <button class="btn primary" onclick="showReservation()">Boka plats</button>
+  `,"map");
+}
+
+
+function requireAccount(next){
+  if(user()) return true;
+  resumeLogin=next;
+  showAccount();
+  notice("Logga in eller skapa ett demokonto för att fortsätta.");
+  return false;
+}
+
+function showReservation(){
+  if(!requireAccount(showReservation)) return;
+  const p=place(selectedId);
+  const now=new Date();
+  const local=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  render(`
+    <button class="btn secondary back" onclick="showPlace(${p.id})">← Tillbaka</button>
+    <h1>Boka ${html(p.name)}</h1>
+    <form class="card" onsubmit="preparePayment(event)">
+      <label>Startdatum och tid<input type="datetime-local" name="start" min="${local}" value="${draft?.localStart || local}" required></label>
+      <label>Parkeringstid<select id="hours" name="hours" onchange="updatePrice()">
+        ${[1,2,3,4,8].map(h=>`<option value="${h}" ${h===(draft?.hours || 2)?"selected":""}>${h} ${h===1?"timme":"timmar"}</option>`).join("")}
+      </select></label>
+      <label>Påhittat registreringsnummer<input name="plate" placeholder="ABC123" value="${html(draft?.plate || "")}" maxlength="8" required></label>
+      <div class="price" id="total"></div>
+      <button class="btn primary">Gå vidare till betalning</button>
+    </form>
+  `,"map");
+  updatePrice();
+}
+
+function updatePrice(){
+  $("total").textContent=money(place(selectedId).price*Number($("hours").value));
+}
+
+function preparePayment(event){
+  event.preventDefault();
+  const fields=new FormData(event.currentTarget);
+  const localStart=fields.get("start");
+  const start=Date.parse(localStart);
+  const hours=Number(fields.get("hours"));
+  const end=start+hours*3600000;
+  const plate=fields.get("plate").trim().toUpperCase();
+  const p=place(selectedId);
+  if(!/^[A-Z0-9 -]{2,8}$/.test(plate)){
+    notice("Ange ett påhittat registreringsnummer, till exempel ABC123.");return;
+  }
+  if(!Number.isFinite(start)||start<Date.now()-60000){
+    notice("Välj en starttid från och med nu.");return;
+  }
+  if(!available(p,start,end)){
+    notice("Inga platser kvar under den valda tiden.");return;
+  }
+  draft={placeId:p.id,place:p.name,userId:state.userId,localStart,hours,plate,
+    start:new Date(start).toISOString(),end:new Date(end).toISOString(),price:Math.round(p.price*hours*100)/100};
+  showPayment();
+}
+
+function showPayment(){
+  const saved=user().methods;
+  render(`
+    <h1>Demobetalning</h1>
+    <div class="card">
+      <h2>${html(draft.place)}</h2>
+      <p>${date(draft.start)} – ${date(draft.end)} · ${html(draft.plate)}</p>
+      <p>Inga pengar dras.</p>
+      ${saved.length?`<label>Betalningsmetod<select id="paymentMethod">${saved.map(m=>`<option>${html(m)}</option>`).join("")}</select></label>`:
+        "<p>Lägg till en demometod för att kunna boka.</p>"}
+      <button class="btn secondary" onclick="returnToPayment=true;showAccount()">Hantera betalningsmetoder</button>
+    </div>
+    <div class="price">${money(draft.price)}</div>
+    <button class="btn primary" onclick="completePayment(true)" ${saved.length?"":"disabled"}>Simulera godkänd betalning</button>
+    <button class="btn secondary" onclick="completePayment(false)" ${saved.length?"":"disabled"}>Simulera nekad betalning</button>
+    <button class="btn secondary" onclick="showReservation()">← Ändra bokning</button>
+  `,"map");
+}
+
+function completePayment(success){
+  const method=$("paymentMethod")?.value;
+  if(!draft || draft.userId!==state.userId || !user()?.methods.includes(method)) return;
+  if(!success){notice("Demobetalningen nekades. Du kan försöka igen.");return}
+  const start=Date.parse(draft.start);
+  if(start<Date.now()-60000 || !available(place(draft.placeId),start,Date.parse(draft.end))){
+    notice("Tiden är inte längre tillgänglig. Välj en annan tid.");return;
+  }
+  const booking={...draft,id:Date.now(),status:"Aktiv",method};
+  state.bookings.push(booking);
+  save();
+  draft=null;
+  returnToPayment=false;
+  render(`
+    <div class="success" aria-hidden="true">✓</div>
+    <h1>Bokning bekräftad</h1>
+    ${bookingCard(booking,true)}
+    <button class="btn primary" onclick="showBookings()">Visa mina bokningar</button>
+    <button class="btn secondary" onclick="showMap()">Hitta fler platser</button>
+  `,"bookings");
+}
+
+function showAccount(create){
+  const account=user();
+  if(account){
+    render(`
+      <h1>Mitt konto</h1>
+      <div class="card profile-card">
+        <div class="row"><div class="account-identity">${avatar(account)}<strong>${html(account.name)}</strong></div>
+          <button class="compact" onclick="signOut()">Logga ut</button></div>
+        <label class="avatar-field">Byt profilbild<input type="file" accept="image/*" onchange="changeAvatar(this)"></label>
+      </div>
+      <div class="actions">
+        <button class="btn secondary" onclick="showBookings()">Mina bokningar <span aria-hidden="true">→</span></button>
+        <button class="btn secondary" onclick="showPermit()">Mitt parkeringstillstånd <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="card">
+        <h2>Betalningsmetoder</h2>
+        <p>Lägg till ett kort med testuppgifter eller aktivera Demo-Swish.</p>
+        ${methods.map((method,index)=>{
+          const action=account.methods.includes(method)?"Ta bort":"Lägg till";
+          return `<div class="row method"><span>${method}</span>
+            <button class="compact" onclick="toggleMethod(${index})" aria-label="${action} ${method}">${action}</button></div>`;
+        }).join("")}
+      </div>
+      <dialog class="card" id="paymentDialog" aria-labelledby="paymentDialogTitle"></dialog>
+      ${returnToPayment && draft?'<button class="btn primary" onclick="returnToPayment=false;showPayment()">Tillbaka till betalningen</button>':""}
+    `,"account");
+    return;
+  }
+  if(create===undefined){
+    render(`<section class="auth-choice">
+      <h1>Logga in eller skapa konto</h1>
+      <button class="btn primary" onclick="showAccount(false)">Logga in</button>
+      <button class="btn secondary" onclick="showAccount(true)">Skapa konto</button>
+      <button class="btn secondary" onclick="resumeLogin=null;showHome()">← Till startsidan</button>
+    </section>`,"account");
+    return;
+  }
+  render(`
+    <h1>${create?"Skapa demokonto":"Logga in"}</h1>
+    <p>Använd ett påhittat användarnamn och en fyrsiffrig demokod. Kontot sparas i den här webbläsaren.</p>
+    <form class="card" onsubmit="authenticate(event,${create})">
+      <label>Användarnamn<input name="username" required maxlength="24" pattern="[A-Za-z0-9_]{3,24}"
+        title="3–24 bokstäver A–Z, siffror eller understreck" autocomplete="off" placeholder="demoanna"></label>
+      <label>Demokod<input name="code" type="password" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"></label>
+      <button class="btn primary">${create?"Skapa konto":"Logga in"}</button>
+    </form>
+    <button class="btn secondary" onclick="showAccount()">← Tillbaka</button>
+  `,"account");
+}
+
+function authenticate(event,create){
+  event.preventDefault();
+  const fields=new FormData(event.currentTarget);
+  const name=fields.get("username");
+  const code=fields.get("code");
+  const id=name.toLowerCase();
+  const existing=state.accounts.find(a=>a.id===id);
+  if(create && existing){notice("Användarnamnet är redan valt.");return}
+  if(!create && existing?.code!==code){notice("Fel användarnamn eller demokod.");return}
+  if(create) state.accounts.push({id,name,code,methods:[]});
+  state.userId=id;
+  save();
+  const next=resumeLogin;
+  resumeLogin=null;
+  if(next) next();
+  else showHome();
+}
+
+function signOut(){
+  state.userId=null;
+  draft=null;
+  resumeLogin=null;
+  returnToPayment=false;
+  save();
+  showHome();
+  notice("Du är utloggad.");
+}
+
+
+async function changeAvatar(input){
+  const file=input.files[0];
+  const account=user();
+  if(!file || !account) return;
+  try {
+    const bitmap=await createImageBitmap(file);
+    const canvas=document.createElement("canvas");
+    canvas.width=canvas.height=128;
+    const side=Math.min(bitmap.width,bitmap.height);
+    canvas.getContext("2d").drawImage(bitmap,(bitmap.width-side)/2,(bitmap.height-side)/2,side,side,0,0,128,128);
+    bitmap.close();
+    if(user()!==account) return;
+    account.avatar=canvas.toDataURL("image/jpeg",.85);
+    save();
+    if(input.isConnected) showAccount();
+    else $("profileButton").innerHTML=avatar(account)+"<span>"+html(account.name)+"</span>";
+  }catch(error){
+    if(input.isConnected) notice("Profilbilden kunde inte sparas. Prova en annan bild.");
+  }
+}
+
+
+function toggleMethod(index){
+  const account=user();
+  const method=methods[index];
+  if(account.methods.includes(method)){
+    account.methods=account.methods.filter(item=>item!==method);
+    save();
+    showAccount();
+    notice(method+" har tagits bort.");
+    return;
+  }
+  const dialog=$("paymentDialog");
+  dialog.innerHTML=index===0?`
+    <h2 id="paymentDialogTitle">Lägg till demokort</h2>
+    <p>Använd testkortet <strong>0000 0000 0000 0000</strong> och påhittat utgångsdatum och säkerhetskod. Uppgifterna sparas inte.</p>
+    <form autocomplete="off" onsubmit="addDemoCard(event)">
+      <label>Kortnummer<input id="demoNumber" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000" required autofocus></label>
+      <label>Utgångsdatum (MM/ÅÅ)<input inputmode="text" maxlength="5" pattern="(0[1-9]|1[0-2])/[0-9]{2}" placeholder="12/30" required></label>
+      <label>CVC/CVV<input inputmode="numeric" maxlength="4" pattern="[0-9]{3,4}" placeholder="123" required></label>
+      <p class="dialog-message" id="cardMessage" role="status"></p>
+      <button class="btn primary">Lägg till demokort</button>
+      <button type="button" class="btn secondary" onclick="this.closest('dialog').close()">Avbryt</button>
+    </form>`:`
+    <h2 id="paymentDialogTitle">Lägg till Swish</h2>
+    <p>Demo-Swish aktiveras för ditt ÖPark-konto.</p>
+    <button class="btn primary" onclick="addMethod(1)" autofocus>Lägg till Swish i ÖPark</button>
+    <button class="btn secondary" onclick="this.closest('dialog').close()">Avbryt</button>`;
+  dialog.addEventListener("close",()=>{dialog.replaceChildren()},{once:true});
+  dialog.showModal();
+}
+
+function addDemoCard(event){
+  event.preventDefault();
+  if($("demoNumber").value.replace(/\s/g,"")!=="0000000000000000"){
+    $("cardMessage").textContent="Använd testkortnumret 0000 0000 0000 0000.";
+    $("demoNumber").focus();
+    return;
+  }
+  addMethod(0);
+}
+
+function addMethod(index){
+  const account=user();
+  const method=methods[index];
+  if(!account || account.methods.includes(method)) return;
+  account.methods.push(method);
+  save();
+  $("paymentDialog").close();
+  showAccount();
+  notice(method+" har lagts till.");
+}
+
+function bookingCard(b,confirmation=false){
+  const active=b.status==="Aktiv" && Date.parse(b.end)>Date.now();
+  const status=b.status==="Aktiv" && !active?"Avslutad":b.status;
+  return `<article class="card">
+    <h2>${html(b.place)}</h2>
+    <p>${date(b.start)} – ${date(b.end)}</p>
+    <p>${html(b.plate)} · ${money(b.price)}${b.method?" · "+html(b.method):""}</p>
+    <span class="tag">${html(status)}</span>
+    ${!confirmation && active?`<button class="btn secondary" onclick="reportBookingIssue(${b.id})">Rapportera problem med bokningen</button>`:""}
+  </article>`;
+}
+
+function showBookings(){
+  if(!requireAccount(showBookings)) return;
+  const list=state.bookings.filter(b=>b.userId===state.userId);
+  render(`<h1>Mina bokningar</h1>
+    ${list.map(b=>bookingCard(b)).join("") || "<p>Det finns inga bokningar ännu.</p>"}`,"bookings");
+}
+
+function showPermit(){
+  if(!requireAccount(showPermit)) return;
+  render(`
+    <h1>Mitt parkeringstillstånd</h1>
+    <div class="card"><h2>Demotillstånd</h2>
+      <p>Här kan boende i den planerade tjänsten koppla ett parkeringstillstånd till kontot.</p>
+    </div>
+    <button class="btn secondary" onclick="showHome()">← Tillbaka</button>
+  `,"home");
+}
+
+
+function reportBookingIssue(id){
+  const booking=state.bookings.find(item=>item.id===id && item.userId===state.userId);
+  if(user() && booking) showReports(booking.placeId,doubleBooking);
+}
+
+function showReports(placeId,issue=""){
+  if(!requireAccount(showReports)) return;
+  render(`
+    <h1>Ärenden</h1>
+    <p>Rapportera ett problem med din parkering, bokning eller betalning.</p>
+    <form class="card" onsubmit="submitReport(event)">
+      <label>Parkering<select name="place" required>
+        <option value="">Välj parkering</option>
+        ${state.places.map(p=>`<option value="${p.id}" ${p.id===placeId?"selected":""}>${html(p.name)}</option>`).join("")}
+      </select></label>
+      <label>Problem<select name="issue" required onchange="updateIssueDetails(this.value)">
+        <option value="">Välj problem</option>
+        ${issues.map(item=>`<option ${item===issue?"selected":""}>${html(item)}</option>`).join("")}
+      </select></label>
+      <label id="issueDetailsLabel" hidden>Beskriv problemet
+        <textarea id="issueDetails" name="details" maxlength="500" rows="3" placeholder="Vad hände?" disabled></textarea>
+      </label>
+      <button class="btn primary">Skicka demoanmälan</button>
+    </form>
+  `,"reports");
+  updateIssueDetails(issue);
+}
+
+function updateIssueDetails(issue){
+  const other=issue===otherIssue;
+  $("issueDetailsLabel").hidden=!other;
+  $("issueDetails").disabled=!other;
+  $("issueDetails").required=other;
+}
+
+function submitReport(event){
+  event.preventDefault();
+  const fields=new FormData(event.currentTarget);
+  const parking=place(Number(fields.get("place")));
+  const issue=fields.get("issue");
+  if(!user() || !parking || !issues.includes(issue)) return;
+  const details=issue===otherIssue?fields.get("details")?.trim():"";
+  if(issue===otherIssue && !details){
+    notice("Skriv en kort beskrivning av problemet.");
+    $("issueDetails").focus();
+    return;
+  }
+  state.reports.push({id:Date.now(),userId:state.userId,place:parking.name,text:issue,details,status:"Öppen"});
+  save();
+  showReports();
+  notice("Demoanmälan sparad.");
+}
+
+load();
+showHome();
+</script>
+</body>
+</html>
